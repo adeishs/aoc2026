@@ -3,17 +3,12 @@
 
 clr = 'roygbv'.chars.map.with_index { |c, i| [c, i] }.to_h
 clr['r'] += clr.size
-prog = $stdin.gets&.chomp&.chars&.map { |c| clr[c] }&.sort { |a, b| b <=> a }
 
 pos = clr.size
-dist = prog.reduce(0) do |a, n|
-  if pos == n
-    d = clr.size
-  else
-    d = ((n + clr.size) - pos) % clr.size
+puts(
+  $stdin.gets.chomp.chars.map { |c| clr[c] }.sort_by(&:-@).sum do |n|
+    d = (clr.size + n - pos) % clr.size
     pos = n
+    d.zero? ? clr.size : d
   end
-  a + d
-end
-
-puts dist
+)
