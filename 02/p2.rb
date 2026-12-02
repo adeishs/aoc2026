@@ -6,9 +6,9 @@ clr['r'] += clr.size
 
 pos = clr.size
 puts(
-  $stdin.gets.chomp.chars.map { |c| clr[c] }.sort_by(&:-@).sum do |n|
-    d = (clr.size + n - pos) % clr.size
+  $stdin.gets.chomp.each_char.map { |c| clr[c] }.sort_by(&:-@).sum do |n|
+    d = (n - pos - 1) % clr.size + 1
     pos = n
-    d.zero? ? clr.size : d
+    d
   end
 )
