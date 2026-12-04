@@ -2,17 +2,13 @@
 # frozen_string_literal: true
 
 def fits?(barcode, len)
-  syms = '?' * len
-  (0...barcode.size).each do |i|
-    c = barcode[i]
-    next if barcode[i] == '?'
+  prog = '?' * len
+  barcode.each_char.with_index do |c, i|
+    next if c == '?'
 
     r = i % len
-    if syms[r] == '?'
-      syms[r] = c
-    else
-      return false unless syms[r] == c
-    end
+    prog[r] = c if prog[r] == '?'
+    return false unless prog[r] == c
   end
 
   true
@@ -24,5 +20,4 @@ def solve(barcode)
   barcode.size
 end
 
-barcode = $stdin.readlines.map(&:chomp).join
-puts solve(barcode)
+puts solve($stdin.readlines.map(&:chomp).join)
