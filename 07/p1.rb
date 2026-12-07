@@ -3,41 +3,44 @@
 
 require 'set'
 
+def parse_from(inst)
+  ofs, other_loc = inst.split(' from ')
+  { from: other_loc, ofs: Complex(*ofs.split(',')) }
+end
+
 def parse_line(line)
   loc, inst = line.split(' is ')
 
   {
     loc => if inst.start_with?('at ')
-             _, coord_str = inst.split(' ')
-             Complex(*coord_str.split(','))
+             Complex(*inst.split(' ').last.split(','))
            elsif inst.start_with?('between ')
-             _, l1, _, l2 = inst.split(' ')
-             { between: [l1, l2] }
+             { between: inst.split('between ').last.split(' and ') }
            else
-             ofs, other_loc = inst.split(' from ')
-             { from: other_loc, ofs: Complex(*ofs.split(',')) }
+             parse_from(inst)
            end
   }
 end
 
+def known?(loc)
+  loc.is_a?(Complex)
+end
+
 loc = $stdin.readlines.reduce({}) { |a, l| a.merge!(parse_line(l.chomp)) }
-until loc['SHOVEL'].is_a?(Complex)
+until known?(loc['SHOVEL'])
   loc.each do |l, v|
-    next if v.is_a?(Complex)
+    next if known?(v)
 
     if v.key?(:between)
+      vb = v[:between]
       2.times do |i|
-        if !v[:between][i].is_a?(Complex) &&
-           loc[v[:between][i]].is_a?(Complex)
-          v[:between][i] = loc[v[:between][i]]
-        end
+        vb[i] = loc[vb[i]] if !known?(vb[i]) && known?(loc[vb[i]])
       end
 
-      loc[l] = v[:between].sum / 2 if v[:between].all? { |b| b.is_a?(Complex) }
-    elsif !v[:from].is_a?(Complex) &&
-          loc[v[:from]].is_a?(Complex)
-      # from
-      loc[l] = loc[v[:from]] + v[:ofs]
+      loc[l] = vb.sum / 2 if vb.all? { |b| known?(b) }
+    else
+      vf = v[:from]
+      loc[l] = loc[vf] + v[:ofs] if !known?(vf) && known?(loc[vf])
     end
   end
 end
