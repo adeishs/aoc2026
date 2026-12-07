@@ -33,10 +33,7 @@ until known?(loc['SHOVEL'])
 
     if v.key?(:between)
       vb = v[:between]
-      2.times do |i|
-        vb[i] = loc[vb[i]] if !known?(vb[i]) && known?(loc[vb[i]])
-      end
-
+      2.times { |i| vb[i] = loc[vb[i]] if !known?(vb[i]) && known?(loc[vb[i]]) }
       loc[l] = vb.sum / 2 if vb.all? { |b| known?(b) }
     else
       vf = v[:from]
